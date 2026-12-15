@@ -5,7 +5,7 @@ from os import environ, replace
 import random
 from typing import TypedDict, cast
 
-from discord import HTTPException, Member, Message, Object, PermissionOverwrite, Role, TextChannel
+from discord import Member, Message, NotFound, Object, PermissionOverwrite, Role, TextChannel
 from discord.ext.commands import Bot, Cog
 from discord.ext.tasks import loop
 
@@ -122,7 +122,9 @@ class DailyTakeover(Cog):
                     or await guild.fetch_member(eligible_user)
                 )
                 break
-            except HTTPException:
+            except NotFound:
+                # member left / was kicked; other errors (e.g. a Discord outage) abort the
+                # tick instead, so the takeover gets retried rather than run with no winner
                 continue
 
         channel = cast(TextChannel, (
