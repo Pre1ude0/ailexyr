@@ -112,7 +112,7 @@ class DailyTakeover(Cog):
         candidates = [
             user_id for user_id in data["eligible_users"]
             if str(user_id) not in recent_winners
-        ]
+        ] or list(data["eligible_users"])  # everyone on cooldown, allow repeats
         while len(candidates) > 0:
             eligible_user = random.choice(candidates)
             candidates.remove(eligible_user)
