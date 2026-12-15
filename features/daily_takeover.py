@@ -109,13 +109,18 @@ class DailyTakeover(Cog):
             self.bot.get_guild(TAKEOVER_GUILD_ID)
             or await self.bot.fetch_guild(TAKEOVER_GUILD_ID)
         )
-        candidates = [
+        # try everyone off cooldown first, then fall back to people on cooldown
+        fresh = [
             user_id for user_id in data["eligible_users"]
             if str(user_id) not in recent_winners
-        ] or list(data["eligible_users"])  # everyone on cooldown, allow repeats
-        while len(candidates) > 0:
-            eligible_user = random.choice(candidates)
-            candidates.remove(eligible_user)
+        ]
+        on_cooldown = [
+            user_id for user_id in data["eligible_users"]
+            if str(user_id) in recent_winners
+        ]
+        random.shuffle(fresh)
+        random.shuffle(on_cooldown)
+        for eligible_user in fresh + on_cooldown:
             try:
                 eligible_member = (
                     guild.get_member(eligible_user)
